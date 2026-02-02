@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- PWA Meta Tags -->
+<meta name="theme-color" content="#667eea">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yapisanti">
+
+<!-- Manifest -->
+<link rel="manifest" href="/manifest.json">
+
+<!-- Iconos para iOS -->
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍬 Admin - Mi Tiendita</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .sync-indicator {
+            margin-top: 10px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .tab.active {
+            background: white;
+            color: #f5576c;
+            border-bottom: 3px solid #f5576c;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .notification-badge.show {
+            display: flex;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f093fb;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .product-item, .customer-item, .order-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 700;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .item-details {
+            font-size: 13px;
+            color: #6c757d;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+        .badge-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .stock-low {
+            color: #dc3545;
+            font-weight: 700;
+        }
+
+        .stock-ok {
+            color: #28a745;
+        }
+
+        .emoji-picker {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .emoji-option {
+            font-size: 32px;
+            cursor: pointer;
+            padding: 10px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .emoji-option:hover {
+            background: #f8f9fa;
+            border-color: #f5576c;
+        }
+
+        .emoji-option.selected {
+            background: #f8f9fa;
+            border-color: #f5576c;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .month-section {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .month-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .month-title {
+            font-weight: 700;
+            color: #0066cc;
+        }
+
+        .month-total {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f5576c;
+        }
+
+        .purchase-list {
+            margin-top: 10px;
+        }
+
+        .purchase-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .purchase-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #e0e0e0;
+        }
+
+        .purchase-row.paid {
+            border-left-color: #28a745;
+            background: #f0f9f4;
+        }
+
+        .purchase-row.pending {
+            border-left-color: #ffc107;
+            background: #fffbf0;
+        }
+
+        .purchase-info-col {
+            flex: 1;
+        }
+
+        .purchase-date {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .purchase-product {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .purchase-amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f5576c;
+            margin-right: 15px;
+        }
+
+        .payment-date {
+            font-size: 11px;
+            color: #28a745;
+            margin-top: 4px;
+        }
+
+        .payment-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .summary-card.pending-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .summary-card.paid-card {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            font-size: 13px;
+            opacity: 0.95;
+        }
+
+        .section-separator {
+            border-top: 2px solid #e0e0e0;
+            margin: 25px 0;
+            padding-top: 20px;
+        }
+
+        .section-header {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .payment-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .payment-modal.active {
+            display: flex;
+        }
+
+        .payment-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .payment-modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .item-header {
+                flex-direction: column;
+            }
+            
+            .item-actions {
+                margin-top: 10px;
+                width: 100%;
+            }
+
+            .item-actions button {
+                flex: 1;
+            }
+
+            .payment-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .purchase-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .purchase-amount {
+                margin-top: 10px;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="headerTitle">🍬 Panel de Administración</h1>
+            <p>Gestiona tu tienda de golosinas</p>
+            <div class="sync-indicator" id="syncIndicator">
+                <span>🔄</span>
+                <span>Conectando...</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="showTab('productos')">📦 Productos</button>
+            <button class="tab" id="ordersTab" onclick="showTab('pedidos')">
+                🛒 Pedidos
+                <span class="notification-badge" id="ordersBadge">0</span>
+            </button>
+            <button class="tab" id="deliveryTab" onclick="showTab('delivery')">
+                🚚 Delivery
+                <span class="notification-badge" id="deliveryBadge">0</span>
+            </button>
+            <button class="tab" onclick="showTab('clientes')">👥 Clientes</button>
+            <button class="tab" onclick="showTab('pagos')">💰 Pagos</button>
+            <button class="tab" onclick="showTab('configuracion')">⚙️ Config</button>
+        </div>
+
+        <div class="content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="section">
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="loading">Cargando estadísticas...</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Alertas de Stock</div>
+                    <div id="stockAlerts"></div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Pedidos Recientes</div>
+                    <div id="recentOrders"></div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="productos" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Agregar Producto</div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="productCategory">
+                            <option value="golosinas">🍬 Golosinas</option>
+                            <option value="hogar">🏠 Hogar</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre del Producto</label>
+                        <input type="text" id="productName" placeholder="Ej: Chocolate Sublime">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio (S/)</label>
+                        <input type="number" id="productPrice" step="0.10" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock</label>
+                        <input type="number" id="productStock" min="0" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Mínimo (para alertas)</label>
+                        <input type="number" id="productMinStock" value="5" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Imagen del Producto (Opcional)</label>
+                        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('productImageFile').click()" style="width: auto;">
+                                📷 Subir Foto
+                            </button>
+                            <span id="imageFileName" style="color: #666; display: flex; align-items: center;"></span>
+                        </div>
+                        <input type="file" id="productImageFile" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
+                        <div id="imagePreview" style="display: none; margin-top: 10px;">
+                            <img id="previewImg" style="max-width: 200px; max-height: 200px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                            <button type="button" class="btn btn-danger" onclick="removeImage()" style="display: block; margin-top: 10px; width: auto;">
+                                🗑️ Quitar Imagen
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>O usa un Emoji (si no subiste foto)</label>
+                        <input type="text" id="productEmoji" placeholder="Escribe o pega un emoji" maxlength="2" style="font-size: 32px; text-align: center; width: 100px;">
+                        <small style="color: #666; display: block; margin-top: 5px;">
+                            💡 Tip: En Windows presiona Win + . para abrir el teclado de emojis<br>
+                            En Mac presiona Cmd + Ctrl + Espacio
+                        </small>
+                    </div>
+                    <button class="btn btn-primary" onclick="addProduct()">➕ Agregar Producto</button>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Lista de Productos</div>
+                    <div id="productList"></div>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="pedidos" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Todos los Pedidos</div>
+                    <div class="form-group">
+                        <label>Filtrar por cliente</label>
+                        <select id="filterCustomer" onchange="renderOrders()">
+                            <option value="">Todos los clientes</option>
+                        </select>
+                    </div>
+                    <div id="ordersList"></div>
+                </div>
+            </div>
+
+            <!-- Delivery Tab -->
+            <div id="delivery" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Pedidos con Delivery</div>
+                    <div id="deliveryList"></div>
+                </div>
+            </div>
+
+            <!-- Customers Tab -->
+            <div id="clientes" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Seleccionar Cliente</div>
+                    <div class="form-group">
+                        <select id="customerDetail" onchange="showCustomerDetail()">
+                            <option value="">Seleccionar cliente para ver detalle...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="customerDetailView"></div>
+
+                <div class="section">
+                    <div class="section-title">Todos los Clientes</div>
+                    <div id="customersList"></div>
+                </div>
+            </div>
+
+            <!-- Payments Tab -->
+            <div id="pagos" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Gestión de Pagos por Cliente</div>
+                    <div class="form-group">
+                        <label>Seleccionar Cliente</label>
+                        <select id="paymentCustomer" onchange="showPaymentDetails()">
+                            <option value="">Seleccionar cliente...</option>
+                        </select>
+                    </div>
+                    <div id="paymentSummary"></div>
+                    <div id="paymentDetails"></div>
+                </div>
+            </div>
+
+            <!-- Configuration Tab -->
+            <div id="configuracion" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Logo de la Tienda (Opcional)</div>
+                    <div class="alert alert-info">
+                        📷 Sube un logo para personalizar tu tienda. Aparecerá en la app de clientes.
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('logoFile').click()" style="width: auto;">
+                            📷 Subir Logo
+                        </button>
+                        <input type="file" id="logoFile" accept="image/*" style="display: none;" onchange="handleLogoSelect(event)">
+                    </div>
+                    <div id="logoPreview" style="display: none;">
+                        <img id="logoImg" style="max-width: 200px; max-height: 100px; border-radius: 10px; border: 2px solid #e0e0e0; margin-bottom: 10px;">
+                        <button type="button" class="btn btn-danger" onclick="removeLogo()" style="display: block; width: auto;">
+                            🗑️ Quitar Logo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Nombre de la Tienda</div>
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" id="storeName" placeholder="Mi Tiendita de Golosinas">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveStoreName()">💾 Guardar</button>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Configuración de Cobranza</div>
+                    <div class="form-group">
+                        <label>Número de Yape (para notificaciones de cobranza)</label>
+                        <input type="tel" id="yapeNumber" placeholder="983309473">
+                    </div>
+                    <div class="alert alert-info">
+                        💡 Este número se incluirá en las notificaciones de cobranza que reciban tus clientes.
+                    </div>
+                    <button class="btn btn-primary" onclick="saveYapeNumber()">💾 Guardar Número</button>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Notificaciones Automáticas</div>
+                    <div class="alert alert-info">
+                        📅 El primer día de cada mes a las 7:00 AM, se enviará automáticamente una notificación a cada cliente con su deuda del mes anterior.
+                        <br><br>
+                        ✅ Sistema activado y funcionando
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Gestión de Clientes</div>
+                    <div class="alert alert-warning">
+                        ⚠️ Elimina clientes duplicados o que ya no compran. Sus compras NO se borrarán.
+                    </div>
+                    <div class="form-group">
+                        <label>Seleccionar cliente para eliminar</label>
+                        <select id="deleteCustomerSelect">
+                            <option value="">Seleccionar cliente...</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteCustomer()">🗑️ Eliminar Cliente</button>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Exportar Datos</div>
+                    <div class="alert alert-info">
+                        📊 Descarga toda la información en formato Excel
+                    </div>
+                    <button class="btn btn-primary" onclick="exportToExcel()">📥 Descargar Excel</button>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Restaurar Ventas</div>
+                    <div class="alert alert-warning">
+                        ⚠️ Esto eliminará SOLO las ventas/pedidos. Los productos y clientes NO se borrarán.
+                    </div>
+                    <button class="btn btn-danger" onclick="resetSales()">🔄 Borrar Solo Ventas</button>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Compartir con Clientes</div>
+                    <div class="alert alert-info">
+                        📱 Envía el archivo <strong>tienda-cliente-firebase-v3.html</strong> a tus clientes por WhatsApp.
+                        <br><br>
+                        ✅ Los datos se sincronizan automáticamente en tiempo real.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="payment-modal" id="paymentModal">
+        <div class="payment-modal-content">
+            <div class="payment-modal-title">Registrar Pago</div>
+            <div id="paymentModalContent"></div>
+            <div class="form-group">
+                <label>Fecha de Pago</label>
+                <input type="date" id="paymentDate" style="width: 100%;">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closePaymentModal()">Cancelar</button>
+                <button class="btn btn-success" onclick="confirmPayment()">Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getFirestore, collection, getDocs, addDoc, query, where, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+        import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDgMScqlXTqlGmtqgiwz81JoE2cwVQVooo",
+            authDomain: "yapisanti.firebaseapp.com",
+            projectId: "yapisanti",
+            storageBucket: "yapisanti.firebasestorage.app",
+            messagingSenderId: "895917044687",
+            appId: "1:895917044687:web:da59d489e2255fa763d8ba"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        let products = [];
+        let customers = [];
+        let purchases = [];
+        let storeName = 'Mi Tiendita de Golosinas';
+        let yapeNumber = '';
+        let lastPurchaseCount = 0;
+        let currentPurchaseForPayment = null;
+        let selectedImageFile = null;
+        let selectedLogoFile = null;
+
+        window.onload = function() {
+            loadData();
+            requestNotificationPermission();
+            checkMonthlyNotifications();
+            
+            // Set default emoji
+            document.getElementById('productEmoji').value = '🍬';
+            
+            // Set default payment date to today
+            document.getElementById('paymentDate').valueAsDate = new Date();
+            
+            // Check for monthly notifications every hour
+            setInterval(checkMonthlyNotifications, 3600000); // 1 hour
+        };
+
+        async function checkMonthlyNotifications() {
+            const now = new Date();
+            const day = now.getDate();
+            const hour = now.getHours();
+            
+            // Check if it's the 1st day of the month and between 7-8 AM
+            if (day === 1 && hour === 7) {
+                const lastNotificationDate = localStorage.getItem('lastMonthlyNotification');
+                const currentMonth = now.toISOString().substring(0, 7);
+                
+                // Only send once per month
+                if (lastNotificationDate !== currentMonth) {
+                    await sendMonthlyNotifications();
+                    localStorage.setItem('lastMonthlyNotification', currentMonth);
+                }
+            }
+        }
+
+        async function sendMonthlyNotifications() {
+            try {
+                const configSnapshot = await getDocs(collection(db, 'config'));
+                let yapeNum = '';
+                if (!configSnapshot.empty) {
+                    yapeNum = configSnapshot.docs[0].data().yapeNumber || '';
+                }
+
+                const now = new Date();
+                const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const monthYear = lastMonth.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' });
+                const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+
+                for (const customer of customers) {
+                    const customerPurchases = purchases.filter(p => p.customerId === customer.id && !p.paid);
+                    const totalPending = customerPurchases.reduce((sum, p) => sum + (p.total || 0), 0);
+                    
+                    if (totalPending > 0) {
+                        const notification = {
+                            customerId: customer.id,
+                            customerName: customer.name,
+                            message: `${storeName}\nDeuda al ${lastDayOfMonth} de ${monthYear} = S/ ${totalPending.toFixed(2)}\nPuedes cancelar con Yape ${yapeNum} 😉`,
+                            amount: totalPending,
+                            date: now.toISOString(),
+                            type: 'monthly',
+                            read: false
+                        };
+                        
+                        await addDoc(collection(db, 'notifications'), notification);
+                    }
+                }
+
+                console.log('Notificaciones mensuales enviadas');
+            } catch (error) {
+                console.error('Error sending monthly notifications:', error);
+            }
+        }
+
+        window.sendPaymentNotification = async function(customerId) {
+            try {
+                const customer = customers.find(c => c.id === customerId);
+                if (!customer) return;
+
+                const configSnapshot = await getDocs(collection(db, 'config'));
+                let yapeNum = '';
+                let storeNameValue = storeName;
+                if (!configSnapshot.empty) {
+                    const config = configSnapshot.docs[0].data();
+                    yapeNum = config.yapeNumber || '';
+                    storeNameValue = config.storeName || storeName;
+                }
+
+                if (!yapeNum) {
+                    alert('⚠️ Primero configura tu número de Yape en Configuración');
+                    return;
+                }
+
+                const customerPurchases = purchases.filter(p => p.customerId === customerId && !p.paid);
+                const totalPending = customerPurchases.reduce((sum, p) => sum + (p.total || 0), 0);
+
+                if (totalPending === 0) {
+                    alert('Este cliente no tiene deudas pendientes');
+                    return;
+                }
+
+                const now = new Date();
+                const currentDate = now.toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
+
+                const notification = {
+                    customerId: customer.id,
+                    customerName: customer.name,
+                    message: `${storeNameValue}\nDeuda al ${currentDate} = S/ ${totalPending.toFixed(2)}\nPuedes cancelar con Yape ${yapeNum} 😉`,
+                    amount: totalPending,
+                    date: now.toISOString(),
+                    type: 'manual',
+                    read: false
+                };
+
+                await addDoc(collection(db, 'notifications'), notification);
+
+                alert(`✅ Notificación enviada a ${customer.name}\n\nMonto: S/ ${totalPending.toFixed(2)}`);
+            } catch (error) {
+                console.error('Error sending notification:', error);
+                alert('Error al enviar notificación');
+            }
+        };
+
+        window.saveYapeNumber = async function() {
+            const yapeNum = document.getElementById('yapeNumber').value.trim();
+            if (!yapeNum) {
+                alert('Por favor ingresa un número de Yape');
+                return;
+            }
+
+            try {
+                const configSnapshot = await getDocs(collection(db, 'config'));
+                if (!configSnapshot.empty) {
+                    const configDoc = configSnapshot.docs[0];
+                    await updateDoc(doc(db, 'config', configDoc.id), {
+                        yapeNumber: yapeNum
+                    });
+                } else {
+                    await addDoc(collection(db, 'config'), {
+                        storeName: storeName,
+                        yapeNumber: yapeNum
+                    });
+                }
+
+                yapeNumber = yapeNum;
+                alert('✅ Número de Yape guardado');
+            } catch (error) {
+                console.error('Error saving Yape number:', error);
+                alert('Error al guardar número');
+            }
+        };
+
+        // Image handling functions
+        window.handleImageSelect = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedImageFile = file;
+                document.getElementById('imageFileName').textContent = file.name;
+                
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        window.removeImage = function() {
+            selectedImageFile = null;
+            document.getElementById('productImageFile').value = '';
+            document.getElementById('imageFileName').textContent = '';
+            document.getElementById('imagePreview').style.display = 'none';
+        };
+
+        window.handleLogoSelect = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedLogoFile = file;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('logoImg').src = e.target.result;
+                    document.getElementById('logoPreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+                
+                uploadLogo(file);
+            }
+        };
+
+        window.removeLogo = async function() {
+            if (!confirm('¿Eliminar el logo de la tienda?')) return;
+            
+            try {
+                const configSnapshot = await getDocs(collection(db, 'config'));
+                if (!configSnapshot.empty) {
+                    const configDoc = configSnapshot.docs[0];
+                    const currentLogo = configDoc.data().logoUrl;
+                    
+                    if (currentLogo) {
+                        const logoRef = ref(storage, currentLogo);
+                        await deleteObject(logoRef);
+                    }
+                    
+                    await updateDoc(doc(db, 'config', configDoc.id), {
+                        logoUrl: null
+                    });
+                }
+                
+                document.getElementById('logoPreview').style.display = 'none';
+                selectedLogoFile = null;
+                alert('✅ Logo eliminado');
+            } catch (error) {
+                console.error('Error removing logo:', error);
+                alert('Error al eliminar logo');
+            }
+        };
+
+        async function uploadLogo(file) {
+            try {
+                const storageRef = ref(storage, `logos/store-logo-${Date.now()}`);
+                await uploadBytes(storageRef, file);
+                const logoUrl = await getDownloadURL(storageRef);
+                
+                const configSnapshot = await getDocs(collection(db, 'config'));
+                if (!configSnapshot.empty) {
+                    const configDoc = configSnapshot.docs[0];
+                    await updateDoc(doc(db, 'config', configDoc.id), {
+                        logoUrl: logoUrl
+                    });
+                } else {
+                    await addDoc(collection(db, 'config'), {
+                        storeName: storeName,
+                        logoUrl: logoUrl
+                    });
+                }
+                
+                alert('✅ Logo subido correctamente');
+            } catch (error) {
+                console.error('Error uploading logo:', error);
+                alert('Error al subir logo');
+            }
+        }
+
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        async function loadData() {
+            try {
+                updateSyncStatus('Conectando...');
+
+                const configSnapshot = await getDocs(collection(db, 'config'));
+                if (!configSnapshot.empty) {
+                    const config = configSnapshot.docs[0].data();
+                    storeName = config.storeName || 'Mi Tiendita de Golosinas';
+                    yapeNumber = config.yapeNumber || '';
+                    document.getElementById('storeName').value = storeName;
+                    document.getElementById('yapeNumber').value = yapeNumber;
+                    document.getElementById('headerTitle').textContent = '🍬 ' + storeName;
+                } else {
+                    await addDoc(collection(db, 'config'), {
+                        storeName: 'Mi Tiendita de Golosinas'
+                    });
+                }
+
+                onSnapshot(collection(db, 'products'), (snapshot) => {
+                    products = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+                    updateProductList();
+                    updateStockAlerts();
+                    updateSyncStatus('✅ Conectado');
+                });
+
+                onSnapshot(collection(db, 'customers'), (snapshot) => {
+                    customers = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+                    updateCustomersList();
+                    updateFilterCustomers();
+                    updatePaymentCustomers();
+                });
+
+                onSnapshot(collection(db, 'purchases'), (snapshot) => {
+                    purchases = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+                    
+                    if (lastPurchaseCount > 0 && purchases.length > lastPurchaseCount) {
+                        const newCount = purchases.length - lastPurchaseCount;
+                        showNotification(`🛒 ${newCount} nuevo(s) pedido(s)`, 'Hay nuevos pedidos de clientes');
+                        
+                        const badge = document.getElementById('ordersBadge');
+                        badge.textContent = '+' + newCount;
+                        badge.classList.add('show');
+                        
+                        if ('vibrate' in navigator) {
+                            navigator.vibrate([200, 100, 200]);
+                        }
+                    }
+                    lastPurchaseCount = purchases.length;
+
+                    updateStats();
+                    updateRecentOrders();
+                    renderOrders();
+                    updateCustomersList();
+                    updateDeliveryList();
+                });
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                updateSyncStatus('⚠️ Error de conexión');
+            }
+        }
+
+        function updateDeliveryList() {
+            const deliveryOrders = purchases.filter(p => p.deliveryRequested);
+            const pendingDeliveries = deliveryOrders.filter(p => !p.deliveryCompleted);
+            
+            // Update badge
+            const badge = document.getElementById('deliveryBadge');
+            if (pendingDeliveries.length > 0) {
+                badge.textContent = pendingDeliveries.length;
+                badge.classList.add('show');
+            } else {
+                badge.classList.remove('show');
+            }
+            
+            const list = document.getElementById('deliveryList');
+            
+            if (deliveryOrders.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">🚚</div><div>No hay pedidos con delivery</div></div>';
+                return;
+            }
+
+            // Separate pending and completed
+            const pending = deliveryOrders.filter(p => !p.deliveryCompleted);
+            const completed = deliveryOrders.filter(p => p.deliveryCompleted);
+
+            let html = '';
+
+            if (pending.length > 0) {
+                html += '<div class="section-header">🚚 Pendientes de Entrega</div>';
+                html += pending.sort((a, b) => new Date(a.date) - new Date(b.date)).map(p => {
+                    const date = new Date(p.date).toLocaleDateString('es-PE', {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    return `
+                        <div class="order-item" style="border-left: 4px solid #ffc107;">
+                            <div class="item-header">
+                                <div class="item-info">
+                                    <div class="item-name">${p.customerName}</div>
+                                    <div class="item-details">
+                                        ${date} • ${p.productName} × ${p.quantity} = S/ ${p.total.toFixed(2)}<br>
+                                        📍 ${p.deliveryAddress}
+                                    </div>
+                                </div>
+                                <button class="btn btn-success" onclick="markDeliveryComplete('${p.id}')">
+                                    ✓ Entregado
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (completed.length > 0) {
+                html += '<div class="section-separator"></div>';
+                html += '<div class="section-header">✅ Entregados</div>';
+                html += completed.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10).map(p => {
+                    const date = new Date(p.date).toLocaleDateString('es-PE', {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    return `
+                        <div class="order-item" style="border-left: 4px solid #28a745;">
+                            <div class="item-info">
+                                <div class="item-name">${p.customerName}</div>
+                                <div class="item-details">
+                                    ${date} • ${p.productName} × ${p.quantity} = S/ ${p.total.toFixed(2)}<br>
+                                    📍 ${p.deliveryAddress}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            list.innerHTML = html;
+        }
+
+        window.markDeliveryComplete = async function(purchaseId) {
+            if (!confirm('¿Marcar este pedido como entregado?')) return;
+
+            try {
+                await updateDoc(doc(db, 'purchases', purchaseId), {
+                    deliveryCompleted: true,
+                    deliveryCompletedDate: new Date().toISOString()
+                });
+
+                alert('✅ Pedido marcado como entregado');
+            } catch (error) {
+                console.error('Error marking delivery complete:', error);
+                alert('Error al marcar como entregado');
+            }
+        };
+
+        function updateSyncStatus(status) {
+            document.getElementById('syncIndicator').innerHTML = `
+                <span>${status.includes('✅') ? '✅' : status.includes('⚠️') ? '⚠️' : '🔄'}</span>
+                <span>${status}</span>
+            `;
+        }
+
+        function showNotification(title, message) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, { 
+                    body: message,
+                    icon: '🍬'
+                });
+            }
+        }
+
+        window.showTab = function(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'pedidos') {
+                document.getElementById('ordersBadge').classList.remove('show');
+            }
+            
+            if (tabName === 'delivery') {
+                updateDeliveryList();
+            }
+        };
+
+        window.addProduct = async function() {
+            const category = document.getElementById('productCategory').value;
+            const name = document.getElementById('productName').value.trim();
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const minStock = parseInt(document.getElementById('productMinStock').value);
+            const emoji = document.getElementById('productEmoji').value.trim() || (category === 'golosinas' ? '🍬' : '🏠');
+
+            if (!name || isNaN(price) || isNaN(stock)) {
+                alert('Por favor completa todos los campos correctamente');
+                return;
+            }
+
+            try {
+                let imageUrl = null;
+                
+                // Upload image if selected
+                if (selectedImageFile) {
+                    const storageRef = ref(storage, `products/${Date.now()}-${selectedImageFile.name}`);
+                    await uploadBytes(storageRef, selectedImageFile);
+                    imageUrl = await getDownloadURL(storageRef);
+                }
+
+                await addDoc(collection(db, 'products'), {
+                    category,
+                    name,
+                    price,
+                    stock,
+                    minStock,
+                    emoji,
+                    imageUrl,
+                    createdAt: serverTimestamp()
+                });
+
+                // Reset form
+                document.getElementById('productName').value = '';
+                document.getElementById('productPrice').value = '';
+                document.getElementById('productStock').value = '';
+                document.getElementById('productMinStock').value = '5';
+                document.getElementById('productEmoji').value = category === 'golosinas' ? '🍬' : '🏠';
+                removeImage();
+                
+                alert('✅ Producto agregado correctamente');
+            } catch (error) {
+                console.error('Error adding product:', error);
+                alert('Error al agregar producto');
+            }
+        };
+
+        function updateProductList() {
+            const list = document.getElementById('productList');
+            if (products.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><div>No hay productos</div></div>';
+                return;
+            }
+
+            // Group by category
+            const golosinas = products.filter(p => p.category === 'golosinas');
+            const hogar = products.filter(p => p.category === 'hogar');
+
+            let html = '';
+
+            if (golosinas.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px 0; color: #667eea;">🍬 Golosinas</h3>';
+                html += golosinas.map(p => renderProductItem(p)).join('');
+            }
+
+            if (hogar.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px 0; color: #667eea;">🏠 Hogar</h3>';
+                html += hogar.map(p => renderProductItem(p)).join('');
+            }
+
+            list.innerHTML = html;
+        }
+
+        function renderProductItem(p) {
+            return `
+                <div class="product-item">
+                    <div class="item-header">
+                        <div class="item-info">
+                            <div class="item-name">${p.emoji || '🍬'} ${p.name}</div>
+                            <div class="item-details">
+                                Precio: S/ ${p.price.toFixed(2)} • 
+                                Stock: <span class="${p.stock <= (p.minStock || 5) ? 'stock-low' : 'stock-ok'}">${p.stock}</span> unidades
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn btn-secondary" onclick="editPrice('${p.id}')">💰 Precio</button>
+                            <button class="btn btn-secondary" onclick="editStock('${p.id}')">📦 Stock</button>
+                            <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.editPrice = async function(productId) {
+            const product = products.find(p => p.id === productId);
+            const newPrice = prompt(`Precio actual de "${product.name}": S/ ${product.price.toFixed(2)}\n\nIngresa el nuevo precio:`, product.price.toFixed(2));
+            
+            if (newPrice !== null) {
+                const price = parseFloat(newPrice);
+                if (!isNaN(price) && price > 0) {
+                    try {
+                        await updateDoc(doc(db, 'products', productId), {
+                            price: price
+                        });
+                        alert('✅ Precio actualizado');
+                    } catch (error) {
+                        console.error('Error updating price:', error);
+                        alert('Error al actualizar precio');
+                    }
+                }
+            }
+        };
+
+        window.editStock = async function(productId) {
+            const product = products.find(p => p.id === productId);
+            const newStock = prompt(`Stock actual de "${product.name}": ${product.stock}\n\nIngresa el nuevo stock:`, product.stock);
+            
+            if (newStock !== null) {
+                const stock = parseInt(newStock);
+                if (!isNaN(stock) && stock >= 0) {
+                    try {
+                        await updateDoc(doc(db, 'products', productId), {
+                            stock: stock
+                        });
+                        alert('✅ Stock actualizado');
+                    } catch (error) {
+                        console.error('Error updating stock:', error);
+                        alert('Error al actualizar stock');
+                    }
+                }
+            }
+        };
+
+        window.deleteProduct = async function(productId) {
+            if (confirm('¿Seguro que deseas eliminar este producto?')) {
+                try {
+                    await deleteDoc(doc(db, 'products', productId));
+                } catch (error) {
+                    console.error('Error deleting product:', error);
+                    alert('Error al eliminar producto');
+                }
+            }
+        };
+
+        function updateCustomersList() {
+            const list = document.getElementById('customersList');
+            const detailSelect = document.getElementById('customerDetail');
+            const deleteSelect = document.getElementById('deleteCustomerSelect');
+            
+            if (customers.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><div>No hay clientes registrados</div></div>';
+                detailSelect.innerHTML = '<option value="">No hay clientes</option>';
+                deleteSelect.innerHTML = '<option value="">No hay clientes</option>';
+                return;
+            }
+
+            // Update detail selector
+            detailSelect.innerHTML = '<option value="">Seleccionar cliente para ver detalle...</option>' +
+                customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            // Update delete selector
+            deleteSelect.innerHTML = '<option value="">Seleccionar cliente...</option>' +
+                customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            list.innerHTML = customers.map(c => {
+                const customerPurchases = purchases.filter(p => p.customerId === c.id);
+                const total = customerPurchases.reduce((sum, p) => sum + (p.total || 0), 0);
+                const totalPaid = customerPurchases.filter(p => p.paid).reduce((sum, p) => sum + (p.total || 0), 0);
+                const totalPending = total - totalPaid;
+                
+                return `
+                    <div class="customer-item">
+                        <div class="item-header">
+                            <div class="item-info">
+                                <div class="item-name">${c.name}</div>
+                                <div class="item-details">
+                                    ${c.phone ? `📱 ${c.phone} • ` : ''}
+                                    Total compras: S/ ${total.toFixed(2)} • 
+                                    Pendiente: S/ ${totalPending.toFixed(2)} • 
+                                    ${customerPurchases.length} pedido(s)
+                                </div>
+                            </div>
+                            ${totalPending > 0 ? `
+                                <button class="btn btn-warning" onclick="sendPaymentNotification('${c.id}')" style="white-space: nowrap;">
+                                    💰 Enviar Cobranza
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.deleteCustomer = async function() {
+            const customerId = document.getElementById('deleteCustomerSelect').value;
+            if (!customerId) {
+                alert('Por favor selecciona un cliente');
+                return;
+            }
+
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+
+            const customerPurchases = purchases.filter(p => p.customerId === customerId);
+            const totalPurchases = customerPurchases.length;
+
+            if (!confirm(`¿Eliminar al cliente "${customer.name}"?\n\n⚠️ El cliente será eliminado pero sus ${totalPurchases} compra(s) se mantendrán en el sistema.\n\nEscribe OK para confirmar`)) {
+                return;
+            }
+
+            try {
+                await deleteDoc(doc(db, 'customers', customerId));
+                alert(`✅ Cliente "${customer.name}" eliminado`);
+                document.getElementById('deleteCustomerSelect').value = '';
+            } catch (error) {
+                console.error('Error deleting customer:', error);
+                alert('Error al eliminar cliente');
+            }
+        };
+
+        window.showCustomerDetail = function() {
+            const customerId = document.getElementById('customerDetail').value;
+            const detailView = document.getElementById('customerDetailView');
+
+            if (!customerId) {
+                detailView.innerHTML = '';
+                return;
+            }
+
+            const customer = customers.find(c => c.id === customerId);
+            const customerPurchases = purchases.filter(p => p.customerId === customerId);
+
+            if (customerPurchases.length === 0) {
+                detailView.innerHTML = `
+                    <div class="section">
+                        <div class="empty-state">Este cliente no tiene compras</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group purchases by month
+            const monthlyData = {};
+            customerPurchases.forEach(p => {
+                if (!monthlyData[p.month]) {
+                    monthlyData[p.month] = {
+                        purchases: [],
+                        total: 0,
+                        paid: 0
+                    };
+                }
+                monthlyData[p.month].purchases.push(p);
+                monthlyData[p.month].total += p.total || 0;
+                if (p.paid) monthlyData[p.month].paid += p.total || 0;
+            });
+
+            // Calculate popular products
+            const productCount = {};
+            customerPurchases.forEach(p => {
+                if (!productCount[p.productName]) {
+                    productCount[p.productName] = { count: 0, total: 0 };
+                }
+                productCount[p.productName].count += p.quantity;
+                productCount[p.productName].total += p.total;
+            });
+
+            const popularProducts = Object.entries(productCount)
+                .sort((a, b) => b[1].count - a[1].count)
+                .slice(0, 5);
+
+            // Totals
+            const totalAmount = customerPurchases.reduce((sum, p) => sum + (p.total || 0), 0);
+            const paidAmount = customerPurchases.filter(p => p.paid).reduce((sum, p) => sum + (p.total || 0), 0);
+
+            let html = `
+                <div class="section">
+                    <div class="section-title">Detalle de ${customer.name}</div>
+                    
+                    <div class="payment-summary" style="margin-bottom: 25px;">
+                        <div class="summary-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <div class="summary-value">S/ ${totalAmount.toFixed(2)}</div>
+                            <div class="summary-label">Total Comprado</div>
+                        </div>
+                        <div class="summary-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                            <div class="summary-value">S/ ${(totalAmount - paidAmount).toFixed(2)}</div>
+                            <div class="summary-label">Debe</div>
+                        </div>
+                    </div>
+
+                    <div class="section-header">🏆 Productos Favoritos</div>
+                    ${popularProducts.map((p, i) => `
+                        <div class="product-item" style="margin-bottom: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="font-weight: 700; margin-right: 10px;">#${i + 1}</span>
+                                    <span style="font-weight: 600;">${p[0]}</span>
+                                </div>
+                                <div>
+                                    <span style="color: #666; margin-right: 15px;">${p[1].count} unidades</span>
+                                    <span style="font-weight: 700; color: #f5576c;">S/ ${p[1].total.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+
+                    <div class="section-separator"></div>
+                    <div class="section-header">📅 Historial por Mes</div>
+                    ${Object.keys(monthlyData).sort().reverse().map(month => {
+                        const data = monthlyData[month];
+                        const monthName = new Date(month + '-01').toLocaleDateString('es-PE', { 
+                            year: 'numeric', 
+                            month: 'long' 
+                        });
+                        const isPending = data.total > data.paid;
+
+                        return `
+                            <div class="month-section">
+                                <div class="month-header">
+                                    <div>
+                                        <span class="month-title">${monthName}</span>
+                                        ${isPending ? 
+                                            `<span class="badge badge-pending">Debe: S/ ${(data.total - data.paid).toFixed(2)}</span>` : 
+                                            '<span class="badge badge-paid">✓ Pagado</span>'
+                                        }
+                                    </div>
+                                    <div class="month-total">S/ ${data.total.toFixed(2)}</div>
+                                </div>
+                                <div class="purchase-list">
+                                    ${data.purchases.map(p => {
+                                        const date = new Date(p.date).toLocaleDateString('es-PE', {
+                                            day: '2-digit',
+                                            month: 'short'
+                                        });
+                                        return `
+                                            <div class="purchase-item">
+                                                <div style="display: flex; justify-content: space-between;">
+                                                    <span>${date} - ${p.productName} × ${p.quantity}</span>
+                                                    <span style="font-weight: 600;">S/ ${p.total.toFixed(2)} ${p.paid ? '✓' : ''}</span>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            detailView.innerHTML = html;
+        };
+
+        function updateFilterCustomers() {
+            const select = document.getElementById('filterCustomer');
+            select.innerHTML = '<option value="">Todos los clientes</option>' +
+                customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        }
+
+        function updatePaymentCustomers() {
+            const select = document.getElementById('paymentCustomer');
+            select.innerHTML = '<option value="">Seleccionar cliente...</option>' +
+                customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        }
+
+        window.renderOrders = function() {
+            const list = document.getElementById('ordersList');
+            const filterCustomerId = document.getElementById('filterCustomer').value;
+            
+            let filtered = purchases;
+            if (filterCustomerId) {
+                filtered = purchases.filter(p => p.customerId === filterCustomerId);
+            }
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">🛒</div><div>No hay pedidos</div></div>';
+                return;
+            }
+
+            const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            list.innerHTML = sorted.map(p => {
+                const date = new Date(p.date);
+                const dateStr = date.toLocaleDateString('es-PE', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                return `
+                    <div class="order-item">
+                        <div class="item-info">
+                            <div class="item-name">${p.customerName} ${p.paid ? '<span class="badge badge-paid">✓ Pagado</span>' : '<span class="badge badge-pending">⏳ Pendiente</span>'}</div>
+                            <div class="item-details">
+                                ${dateStr} • ${p.productName} × ${p.quantity} = S/ ${p.total.toFixed(2)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.showPaymentDetails = function() {
+            const customerId = document.getElementById('paymentCustomer').value;
+            const summaryDiv = document.getElementById('paymentSummary');
+            const detailsDiv = document.getElementById('paymentDetails');
+
+            if (!customerId) {
+                summaryDiv.innerHTML = '';
+                detailsDiv.innerHTML = '';
+                return;
+            }
+
+            const customer = customers.find(c => c.id === customerId);
+            const customerPurchases = purchases.filter(p => p.customerId === customerId);
+
+            if (customerPurchases.length === 0) {
+                summaryDiv.innerHTML = '';
+                detailsDiv.innerHTML = '<div class="empty-state">Este cliente no tiene compras</div>';
+                return;
+            }
+
+            // Calculate totals
+            const totalAmount = customerPurchases.reduce((sum, p) => sum + (p.total || 0), 0);
+            const paidAmount = customerPurchases.filter(p => p.paid).reduce((sum, p) => sum + (p.total || 0), 0);
+            const pendingAmount = totalAmount - paidAmount;
+
+            // Summary cards
+            summaryDiv.innerHTML = `
+                <div class="payment-summary">
+                    <div class="summary-card pending-card">
+                        <div class="summary-value">S/ ${pendingAmount.toFixed(2)}</div>
+                        <div class="summary-label">Por Cobrar</div>
+                    </div>
+                    <div class="summary-card paid-card">
+                        <div class="summary-value">S/ ${paidAmount.toFixed(2)}</div>
+                        <div class="summary-label">Ya Pagado</div>
+                    </div>
+                </div>
+            `;
+
+            // Separate pending and paid purchases
+            const pendingPurchases = customerPurchases.filter(p => !p.paid);
+            const paidPurchases = customerPurchases.filter(p => p.paid);
+
+            let html = '';
+
+            // Pending purchases section
+            if (pendingPurchases.length > 0) {
+                html += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div class="section-header" style="margin: 0;">⏳ Pendientes de Pago</div>
+                        <div>
+                            <button class="btn btn-secondary" onclick="selectAllPending(${pendingPurchases.length > 0})" style="margin-right: 10px;">
+                                ${pendingPurchases.length > 0 ? '☑️' : '☐'} Seleccionar Todo
+                            </button>
+                            <button class="btn btn-success" onclick="paySelected()">
+                                ✓ Pagar Seleccionados
+                            </button>
+                        </div>
+                    </div>
+                `;
+                html += pendingPurchases.sort((a, b) => new Date(a.date) - new Date(b.date)).map(p => {
+                    const date = new Date(p.date).toLocaleDateString('es-PE', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+
+                    return `
+                        <div class="purchase-row pending">
+                            <input type="checkbox" class="purchase-checkbox" data-purchase-id="${p.id}" style="margin-right: 15px; width: 20px; height: 20px; cursor: pointer;">
+                            <div class="purchase-info-col">
+                                <div class="purchase-date">${date}</div>
+                                <div class="purchase-product">${p.productName} × ${p.quantity}</div>
+                            </div>
+                            <div class="purchase-amount">S/ ${p.total.toFixed(2)}</div>
+                            <button class="btn btn-success" onclick="openPaymentModal('${p.id}')">
+                                ✓ Pagar
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Paid purchases section
+            if (paidPurchases.length > 0) {
+                html += '<div class="section-separator"></div>';
+                html += '<div class="section-header">✅ Ya Pagados</div>';
+                html += paidPurchases.sort((a, b) => new Date(b.paymentDate || b.date) - new Date(a.paymentDate || a.date)).map(p => {
+                    const purchaseDate = new Date(p.date).toLocaleDateString('es-PE', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+
+                    const paymentDate = p.paymentDate ? new Date(p.paymentDate).toLocaleDateString('es-PE', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    }) : purchaseDate;
+
+                    return `
+                        <div class="purchase-row paid">
+                            <div class="purchase-info-col">
+                                <div class="purchase-date">${purchaseDate}</div>
+                                <div class="purchase-product">${p.productName} × ${p.quantity}</div>
+                                <div class="payment-date">Pagado: ${paymentDate}</div>
+                            </div>
+                            <div class="purchase-amount">S/ ${p.total.toFixed(2)}</div>
+                            <button class="btn btn-secondary" onclick="markAsUnpaid('${p.id}')">
+                                ↩️ Deshacer
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            detailsDiv.innerHTML = html;
+        };
+
+        window.selectAllPending = function(selectAll) {
+            const checkboxes = document.querySelectorAll('.purchase-checkbox');
+            checkboxes.forEach(cb => cb.checked = selectAll);
+        };
+
+        window.paySelected = function() {
+            const checkboxes = document.querySelectorAll('.purchase-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert('Por favor selecciona al menos un producto para pagar');
+                return;
+            }
+
+            const selectedIds = Array.from(checkboxes).map(cb => cb.getAttribute('data-purchase-id'));
+            const selectedPurchases = purchases.filter(p => selectedIds.includes(p.id));
+            const totalAmount = selectedPurchases.reduce((sum, p) => sum + p.total, 0);
+
+            const modalContent = document.getElementById('paymentModalContent');
+            modalContent.innerHTML = `
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                    <div style="font-weight: 600; margin-bottom: 10px;">Productos seleccionados: ${selectedPurchases.length}</div>
+                    <div style="max-height: 200px; overflow-y: auto; margin-bottom: 10px;">
+                        ${selectedPurchases.map(p => `
+                            <div style="padding: 5px 0; border-bottom: 1px solid #e0e0e0;">
+                                <span style="font-size: 13px;">${p.productName} × ${p.quantity}</span>
+                                <span style="float: right; font-weight: 600;">S/ ${p.total.toFixed(2)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="font-size: 20px; font-weight: 700; color: #f5576c; margin-top: 10px; text-align: right;">
+                        Total: S/ ${totalAmount.toFixed(2)}
+                    </div>
+                </div>
+            `;
+
+            currentPurchaseForPayment = selectedPurchases;
+            document.getElementById('paymentDate').valueAsDate = new Date();
+            document.getElementById('paymentModal').classList.add('active');
+        };
+
+        window.openPaymentModal = function(purchaseId) {
+            const purchase = purchases.find(p => p.id === purchaseId);
+            if (!purchase) return;
+
+            const modalContent = document.getElementById('paymentModalContent');
+            modalContent.innerHTML = `
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                    <div style="font-weight: 600; margin-bottom: 5px;">${purchase.productName}</div>
+                    <div style="font-size: 13px; color: #666;">Cantidad: ${purchase.quantity}</div>
+                    <div style="font-size: 20px; font-weight: 700; color: #f5576c; margin-top: 10px;">
+                        S/ ${purchase.total.toFixed(2)}
+                    </div>
+                </div>
+            `;
+
+            currentPurchaseForPayment = [purchase];
+            document.getElementById('paymentDate').valueAsDate = new Date();
+            document.getElementById('paymentModal').classList.add('active');
+        };
+
+        window.closePaymentModal = function() {
+            document.getElementById('paymentModal').classList.remove('active');
+            currentPurchaseForPayment = null;
+        };
+
+        window.confirmPayment = async function() {
+            if (!currentPurchaseForPayment || currentPurchaseForPayment.length === 0) return;
+
+            const paymentDate = document.getElementById('paymentDate').value;
+            if (!paymentDate) {
+                alert('Por favor selecciona la fecha de pago');
+                return;
+            }
+
+            try {
+                // Update all selected purchases
+                const updatePromises = currentPurchaseForPayment.map(purchase => 
+                    updateDoc(doc(db, 'purchases', purchase.id), {
+                        paid: true,
+                        paymentDate: paymentDate
+                    })
+                );
+                
+                await Promise.all(updatePromises);
+
+                const count = currentPurchaseForPayment.length;
+                closePaymentModal();
+                
+                // Wait a moment for Firestore to sync
+                setTimeout(() => {
+                    showPaymentDetails();
+                    alert(`✅ ${count} pago(s) registrado(s) correctamente`);
+                }, 800);
+                
+            } catch (error) {
+                console.error('Error registering payment:', error);
+                alert('Error al registrar el pago. Intenta de nuevo.');
+            }
+        };
+
+        window.markAsUnpaid = async function(purchaseId) {
+            if (!confirm('¿Deshacer este pago y marcarlo como pendiente?')) return;
+
+            try {
+                await updateDoc(doc(db, 'purchases', purchaseId), {
+                    paid: false,
+                    paymentDate: null
+                });
+
+                // Wait a moment for Firestore to sync
+                setTimeout(() => {
+                    showPaymentDetails();
+                    alert('✅ Marcado como pendiente');
+                }, 800);
+
+            } catch (error) {
+                console.error('Error unmarking payment:', error);
+                alert('Error al deshacer el pago');
+            }
+        };
+
+        function updateStats() {
+            const totalSales = purchases.reduce((sum, p) => sum + (p.total || 0), 0);
+            const currentMonth = new Date().toISOString().substring(0, 7);
+            const monthSales = purchases.filter(p => p.month === currentMonth)
+                .reduce((sum, p) => sum + (p.total || 0), 0);
+
+            const today = new Date().toISOString().substring(0, 10);
+            const todaySales = purchases.filter(p => p.date && p.date.substring(0, 10) === today)
+                .reduce((sum, p) => sum + (p.total || 0), 0);
+
+            const totalPending = purchases.filter(p => !p.paid).reduce((sum, p) => sum + (p.total || 0), 0);
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">S/ ${totalSales.toFixed(2)}</div>
+                    <div class="stat-label">Ventas Totales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">S/ ${totalPending.toFixed(2)}</div>
+                    <div class="stat-label">Por Cobrar</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">S/ ${monthSales.toFixed(2)}</div>
+                    <div class="stat-label">Este Mes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${purchases.length}</div>
+                    <div class="stat-label">Total Pedidos</div>
+                </div>
+            `;
+        }
+
+        function updateStockAlerts() {
+            const lowStock = products.filter(p => p.stock <= (p.minStock || 5));
+            const alertsDiv = document.getElementById('stockAlerts');
+
+            if (lowStock.length === 0) {
+                alertsDiv.innerHTML = '<div class="alert alert-success">✅ Todos los productos tienen stock suficiente</div>';
+                return;
+            }
+
+            alertsDiv.innerHTML = lowStock.map(p => `
+                <div class="alert alert-warning">
+                    ⚠️ <strong>${p.name}</strong> - Stock bajo: ${p.stock} unidades
+                    <button class="btn btn-secondary" onclick="editStock('${p.id}')" style="margin-left: 10px;">Actualizar</button>
+                </div>
+            `).join('');
+        }
+
+        function updateRecentOrders() {
+            const recent = [...purchases].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+            const div = document.getElementById('recentOrders');
+
+            if (recent.length === 0) {
+                div.innerHTML = '<div class="empty-state"><div class="empty-icon">🛒</div><div>No hay pedidos recientes</div></div>';
+                return;
+            }
+
+            div.innerHTML = recent.map(p => {
+                const date = new Date(p.date);
+                const timeAgo = getTimeAgo(date);
+
+                return `
+                    <div class="order-item">
+                        <div class="item-info">
+                            <div class="item-name">${p.customerName}</div>
+                            <div class="item-details">
+                                ${timeAgo} • ${p.productName} × ${p.quantity} = S/ ${p.total.toFixed(2)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            if (seconds < 60) return 'Hace un momento';
+            if (seconds < 3600) return `Hace ${Math.floor(seconds / 60)} min`;
+            if (seconds < 86400) return `Hace ${Math.floor(seconds / 3600)} hora(s)`;
+            return date.toLocaleDateString('es-PE');
+        }
+
+        window.saveStoreName = async function() {
+            const newName = document.getElementById('storeName').value.trim();
+            if (!newName) {
+                alert('Ingresa un nombre para tu tienda');
+                return;
+            }
+
+            try {
+                const configSnapshot = await getDocs(collection(db, 'config'));
+                if (!configSnapshot.empty) {
+                    const configDoc = configSnapshot.docs[0];
+                    await updateDoc(doc(db, 'config', configDoc.id), {
+                        storeName: newName
+                    });
+                } else {
+                    await addDoc(collection(db, 'config'), {
+                        storeName: newName
+                    });
+                }
+
+                storeName = newName;
+                document.getElementById('headerTitle').textContent = '🍬 ' + newName;
+                alert('✅ Nombre actualizado');
+            } catch (error) {
+                console.error('Error saving store name:', error);
+                alert('Error al guardar nombre');
+            }
+        };
+
+        window.exportToExcel = function() {
+            let csv = '';
+            
+            csv += 'PRODUCTOS\n';
+            csv += 'Categoría,Nombre,Precio,Stock,Stock Mínimo,Emoji\n';
+            products.forEach(p => {
+                csv += `"${p.category}","${p.name}",${p.price},${p.stock},${p.minStock || 5},"${p.emoji}"\n`;
+            });
+            csv += '\n\n';
+
+            csv += 'CLIENTES\n';
+            csv += 'Nombre,Teléfono,Total Compras,Total Pendiente\n';
+            customers.forEach(c => {
+                const customerPurchases = purchases.filter(p => p.customerId === c.id);
+                const total = customerPurchases.reduce((sum, p) => sum + (p.total || 0), 0);
+                const pending = customerPurchases.filter(p => !p.paid).reduce((sum, p) => sum + (p.total || 0), 0);
+                csv += `"${c.name}","${c.phone || ''}",${total.toFixed(2)},${pending.toFixed(2)}\n`;
+            });
+            csv += '\n\n';
+
+            csv += 'PEDIDOS\n';
+            csv += 'Fecha,Cliente,Producto,Cantidad,Precio Unit,Total,Estado\n';
+            purchases.forEach(p => {
+                const date = new Date(p.date).toLocaleString('es-PE');
+                csv += `"${date}","${p.customerName}","${p.productName}",${p.quantity},${p.unitPrice.toFixed(2)},${p.total.toFixed(2)},"${p.paid ? 'Pagado' : 'Pendiente'}"\n`;
+            });
+
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            const fecha = new Date().toISOString().substring(0, 10);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Tienda_${storeName.replace(/\s/g, '_')}_${fecha}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            alert('✅ Datos exportados correctamente');
+        };
+
+        window.resetSales = async function() {
+            const confirm1 = prompt('⚠️ ADVERTENCIA: Esto borrará SOLO las ventas/pedidos.\nLos productos y clientes NO se borrarán.\n\nEscribe "BORRAR" para confirmar:');
+            
+            if (confirm1 === 'BORRAR') {
+                try {
+                    for (const purchase of purchases) {
+                        await deleteDoc(doc(db, 'purchases', purchase.id));
+                    }
+                    alert('✅ Ventas eliminadas. Los productos y clientes se mantienen.');
+                } catch (error) {
+                    console.error('Error resetting sales:', error);
+                    alert('Error al borrar ventas');
+                }
+            } else if (confirm1 !== null) {
+                alert('Cancelado');
+            }
+        };
+    </script>
+</body>
+<!-- PWA Registration -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js')
+        .then((registration) => {
+          console.log('✅ Service Worker registrado');
+        })
+        .catch((error) => {
+          console.log('❌ Error al registrar SW:', error);
+        });
+    });
+  }
+</script>
+</html>

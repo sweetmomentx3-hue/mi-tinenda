@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍬 Tiendita - Catálogo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .store-name {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .motivational-message {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+            font-style: italic;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 0.9; transform: translateY(0); }
+        }
+
+        .cart-btn {
+            position: relative;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cart-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .user-info-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #333;
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+
+        .sync-status {
+            font-size: 12px;
+            color: #28a745;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .modal-subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .search-bar {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .category-tab {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 80px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 12px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            min-height: 40px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ff4757;
+            margin-bottom: 8px;
+        }
+
+        .product-stock {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stock-low {
+            color: #ff4757;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            opacity: 0.9;
+        }
+
+        .add-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            right: -100%;
+            top: 0;
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+            transition: right 0.3s;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.active {
+            right: 0;
+        }
+
+        .cart-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .cart-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .remove-item {
+            background: none;
+            border: none;
+            color: #ff4757;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-value {
+            font-weight: 600;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .item-total {
+            font-weight: 700;
+            color: #ff4757;
+        }
+
+        .cart-footer {
+            border-top: 2px solid #e0e0e0;
+            padding: 20px;
+        }
+
+        .delivery-option {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .delivery-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .delivery-label {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .send-order-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .send-order-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-order-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-cart-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border 0.3s;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .history-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .history-product {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .history-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .history-details {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .history-price {
+            font-weight: 700;
+            color: #ff4757;
+        }
+
+        .delivery-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        .delivery-requested {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .delivery-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cart-sidebar {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="registrationModal" class="modal active">
+        <div class="modal-content">
+            <div class="modal-title">🍬 Bienvenido</div>
+            <div class="modal-subtitle">Por favor regístrate para continuar</div>
+            <div class="form-group">
+                <label>Tu nombre</label>
+                <input type="text" id="regName" placeholder="Ej: María García">
+            </div>
+            <div class="form-group">
+                <label>Teléfono (opcional)</label>
+                <input type="tel" id="regPhone" placeholder="999 999 999">
+            </div>
+            <button class="btn btn-primary" onclick="register()">Continuar</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <div class="store-name" id="storeName">🍬 Mi Tiendita</div>
+                <div class="motivational-message" id="motivationalMessage"></div>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="cart-btn" onclick="toggleNotifications()" style="position: relative;">
+                    🔔
+                    <span class="cart-count" id="notificationCount" style="display: none;">0</span>
+                </button>
+                <button class="cart-btn" onclick="toggleCart()">
+                    🛒
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="user-info" id="userInfo" style="display: none;">
+        <div class="user-info-content">
+            <span>👋</span>
+            <span class="user-name" id="userName"></span>
+            <span class="sync-status" id="syncStatus">
+                <span>🔄</span>
+                <span>Conectando...</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('productos')">🛍️ Productos</button>
+            <button class="tab" onclick="showTab('historial')">📋 Mi Historial</button>
+            <button class="tab" onclick="showTab('config')">⚙️ Config</button>
+        </div>
+
+        <div id="productos" class="tab-content active">
+            <div class="search-bar">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍 Buscar productos..." oninput="filterProducts()">
+            </div>
+            
+            <div class="category-tabs">
+                <button class="category-tab active" onclick="selectCategory('golosinas')">🍬 Golosinas</button>
+                <button class="category-tab" onclick="selectCategory('hogar')">🏠 Hogar</button>
+            </div>
+            
+            <div class="products-grid" id="productsGrid">
+                <div class="loading">Cargando productos...</div>
+            </div>
+        </div>
+
+        <div id="historial" class="tab-content">
+            <div style="background: white; padding: 15px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                <label style="display: block; font-weight: 600; margin-bottom: 10px;">Filtrar por mes:</label>
+                <select id="monthFilter" onchange="filterHistoryByMonth()" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px;">
+                    <option value="">Todos los meses</option>
+                </select>
+                <div id="monthTotal" style="margin-top: 15px; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px; text-align: center; display: none;">
+                    <div style="font-size: 14px; opacity: 0.9;">Total del mes</div>
+                    <div style="font-size: 28px; font-weight: 700; margin-top: 5px;" id="monthTotalAmount">S/ 0.00</div>
+                </div>
+            </div>
+            <div id="historyList"></div>
+        </div>
+
+        <div id="config" class="tab-content">
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="font-size: 60px; margin-bottom: 15px;">👤</div>
+                    <div style="font-size: 20px; font-weight: 700; color: #333; margin-bottom: 5px;" id="configUserName"></div>
+                    <div style="font-size: 14px; color: #666;" id="configUserPhone"></div>
+                </div>
+                
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    ℹ️ Aquí puedes cambiar de usuario si necesitas usar otra cuenta
+                </div>
+
+                <button class="btn btn-primary" onclick="logout()" style="background: linear-gradient(135deg, #ff4757 0%, #ff6b6b 100%);">
+                    🚪 Cambiar Usuario
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Sidebar -->
+    <div class="cart-sidebar" id="notificationSidebar">
+        <div class="cart-header">
+            <div class="cart-title">Notificaciones</div>
+            <button class="close-cart" onclick="toggleNotifications()">×</button>
+        </div>
+        <div class="cart-items" id="notificationItems"></div>
+    </div>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <div class="cart-title">Mi Pedido</div>
+            <button class="close-cart" onclick="toggleCart()">×</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+            <div class="delivery-option">
+                <input type="checkbox" id="deliveryCheckbox" class="delivery-checkbox">
+                <label for="deliveryCheckbox" class="delivery-label">
+                    🚚 Solicitar delivery (te llevaremos tu pedido)
+                </label>
+            </div>
+            <div id="deliveryAddress" style="display: none; margin-bottom: 15px;">
+                <textarea id="addressInput" placeholder="Escribe tu dirección completa..." style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #e0e0e0;"></textarea>
+            </div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">S/ 0.00</span>
+            </div>
+            <button class="send-order-btn" id="sendOrderBtn" onclick="sendOrder()">Enviar Pedido</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getFirestore, collection, getDocs, addDoc, query, where, onSnapshot, doc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDgMScqlXTqlGmtqgiwz81JoE2cwVQVooo",
+            authDomain: "yapisanti.firebaseapp.com",
+            projectId: "yapisanti",
+            storageBucket: "yapisanti.firebasestorage.app",
+            messagingSenderId: "895917044687",
+            appId: "1:895917044687:web:da59d489e2255fa763d8ba"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.db = db;
+        window.firestore = { collection, getDocs, addDoc, query, where, onSnapshot, doc, updateDoc, serverTimestamp };
+        
+        let customer = null;
+        let cart = [];
+        let products = [];
+        let purchases = [];
+        let notifications = [];
+        let storeName = 'Mi Tiendita de Golosinas';
+        let currentCategory = 'golosinas';
+        let selectedMonth = '';
+
+        const motivationalMessages = [
+            "esto está bueno, no es floro 😉",
+            "llévalo nomás, no falla 👌",
+            "a la segura, como en casa 🏡",
+            "producto cumplidor, como debe ser ✅",
+            "este se vende solito 👀",
+            "bueno, bonito y rendidor 💯",
+            "para el día a día, sin complicarse 🙂",
+            "este gusta bastante 😍",
+            "de los que siempre conviene tener 🛒",
+            "ojo, este vuela rápido 🚀",
+            "calidad que se nota, causa 😎",
+            "ideal para la casa 🏠",
+            "un gustito bien ganado 😋",
+            "este no se queda mucho tiempo ⏳",
+            "probado y aprobado 👍",
+            "no te vas a arrepentir 😉",
+            "producto confiable, como la familia 🤝",
+            "para usarlo sin roche 😄",
+            "este lo piden bastante 📦",
+            "cuando algo es bueno, se nota ✨",
+            "de esos que siempre sacan de apuro 🙌",
+            "llévalo antes que se acabe ⚠️",
+            "simple, útil y cumplidor 🧠",
+            "este es fijo para muchos 🔒",
+            "recomendado por la gente 🗣️",
+            "a la firme, es buena compra 💸",
+            "uno de los favoritos ❤️",
+            "ideal para el día a día 📅",
+            "este no decepciona 😌",
+            "de los más pedidos de la casa 🏡",
+            "buen producto, sin cuentos 🚫📖",
+            "perfecto para tenerlo a mano ✋",
+            "este se mueve bastante 🔄",
+            "producto rendidor, como nos gusta 😁",
+            "cuando algo funciona, se vuelve costumbre 🔁",
+            "un clásico del barrio 🏘️",
+            "para la casa y la familia 👨‍👩‍👧‍👦",
+            "a muchos ya les gustó 😍",
+            "compra tranquila, compra segura 🛡️",
+            "este siempre sale 📈",
+            "no lo pienses tanto 😄",
+            "producto cumplidor, palabra 🤞",
+            "para usarlo sin problema 👍",
+            "este tiene su público 👥",
+            "ideal para compartir en casa 🍽️",
+            "buen precio, buena elección 💰",
+            "este se va rápido, ojo 👀⚡",
+            "de esos que no fallan 🧱",
+            "llévalo con confianza 😊",
+            "producto bien elegido 🎯",
+            "a la segura nomás 😎",
+            "este nunca sobra 📦",
+            "lo ves y provoca 😋",
+            "uno de los más buscados 🔍",
+            "hecho para el día a día 🔁",
+            "compra inteligente 😉🧠",
+            "este siempre vuelve 🔄",
+            "producto que gusta ❤️",
+            "pequeño, pero rendidor 💪",
+            "para la familia, como debe ser 👪",
+            "este cae bien siempre 😄",
+            "ideal para tener en casa 🏠",
+            "producto que cumple ✅",
+            "de los que se recomiendan solos 🗣️",
+            "este es bien pedido 📊",
+            "vale cada sol 💵",
+            "compra sin estrés 😌",
+            "producto que da gusto llevar 😍",
+            "este se acaba rápido ⏰",
+            "siempre es buena idea 💡",
+            "a muchos ya les funcionó 👍",
+            "para el uso diario 📆",
+            "producto bien pensado 🧠",
+            "de esos que no sobran 👌",
+            "este es popular por algo 😏",
+            "buen producto, buena decisión 🎯",
+            "para no quedarse corto 📉",
+            "este se mueve harto 🔥",
+            "ideal para cualquier día 🌤️",
+            "de los más confiables 🔐",
+            "este siempre cumple 💯",
+            "no falla, palabra 🤝",
+            "producto que rinde 💪",
+            "de los que gustan a todos 😊",
+            "este no pasa desapercibido 👁️",
+            "compra segura, compra tranquila 🛒",
+            "este tiene salida 📦➡️",
+            "ideal para la casa 🏡",
+            "producto bien hecho 🛠️",
+            "a la fija 🎯",
+            "este es de los buenos 😎",
+            "siempre conviene tener uno ➕",
+            "producto que suma ➕",
+            "este se va sin hacer bulla 🤫",
+            "para no quedarse sin 🚨",
+            "este es pedido frecuente 🔁",
+            "compra que deja contento 😁",
+            "producto que no decepciona 🙌",
+            "de esos que se acaban 🏃‍♂️",
+            "buena elección, causa 😄"
+        ];
+
+        function showRandomMessage() {
+            const randomIndex = Math.floor(Math.random() * motivationalMessages.length);
+            document.getElementById('motivationalMessage').textContent = motivationalMessages[randomIndex];
+        }
+
+        window.onload = function() {
+            checkRegistration();
+            showRandomMessage();
+            
+            // Show delivery address field when checkbox is checked
+            document.getElementById('deliveryCheckbox').addEventListener('change', function() {
+                document.getElementById('deliveryAddress').style.display = this.checked ? 'block' : 'none';
+            });
+        };
+
+        function checkRegistration() {
+            const saved = localStorage.getItem('customer');
+            if (saved) {
+                customer = JSON.parse(saved);
+                showApp();
+            }
+        }
+
+        async function register() {
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+
+            if (!name) {
+                alert('Por favor ingresa tu nombre');
+                return;
+            }
+
+            customer = {
+                name: name,
+                phone: phone,
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                const docRef = await addDoc(collection(db, 'customers'), customer);
+                customer.id = docRef.id;
+                localStorage.setItem('customer', JSON.stringify(customer));
+                showApp();
+            } catch (error) {
+                console.error('Error registering:', error);
+                alert('Error al registrarse. Por favor intenta de nuevo.');
+            }
+        }
+
+        function showApp() {
+            document.getElementById('registrationModal').classList.remove('active');
+            document.getElementById('userInfo').style.display = 'block';
+            document.getElementById('userName').textContent = customer.name;
+            loadCart();
+            loadData();
+        }
+
+        function logout() {
+            if (confirm('¿Seguro que deseas cambiar de usuario?')) {
+                localStorage.removeItem('customer');
+                localStorage.removeItem('cart');
+                location.reload();
+            }
+        }
+
+        async function loadData() {
+            try {
+                const configSnapshot = await getDocs(collection(db, 'config'));
+                if (!configSnapshot.empty) {
+                    const config = configSnapshot.docs[0].data();
+                    storeName = config.storeName || 'Mi Tiendita de Golosinas';
+                    document.getElementById('storeName').textContent = '🍬 ' + storeName;
+                }
+
+                onSnapshot(collection(db, 'products'), (snapshot) => {
+                    products = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+                    renderProducts();
+                    updateSyncStatus(true);
+                });
+
+                if (customer) {
+                    const q = query(collection(db, 'purchases'), where('customerId', '==', customer.id));
+                    onSnapshot(q, (snapshot) => {
+                        purchases = snapshot.docs.map(doc => ({
+                            id: doc.id,
+                            ...doc.data()
+                        }));
+                        loadPurchaseHistory();
+                        populateMonthFilter();
+                    });
+
+                    // Listen to notifications
+                    const nq = query(collection(db, 'notifications'), where('customerId', '==', customer.id));
+                    onSnapshot(nq, (snapshot) => {
+                        notifications = snapshot.docs.map(doc => ({
+                            id: doc.id,
+                            ...doc.data()
+                        }));
+                        updateNotificationBadge();
+                        renderNotifications();
+                    });
+                }
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                updateSyncStatus(false);
+            }
+        }
+
+        function populateMonthFilter() {
+            if (purchases.length === 0) return;
+
+            const months = [...new Set(purchases.map(p => p.month))].sort().reverse();
+            const select = document.getElementById('monthFilter');
+            
+            select.innerHTML = '<option value="">Todos los meses</option>' +
+                months.map(m => {
+                    const date = new Date(m + '-01');
+                    const monthName = date.toLocaleDateString('es-PE', { year: 'numeric', month: 'long' });
+                    return `<option value="${m}">${monthName}</option>`;
+                }).join('');
+        }
+
+        window.filterHistoryByMonth = function() {
+            selectedMonth = document.getElementById('monthFilter').value;
+            loadPurchaseHistory();
+        };
+
+        function updateNotificationBadge() {
+            const unread = notifications.filter(n => !n.read);
+            const badge = document.getElementById('notificationCount');
+            
+            if (unread.length > 0) {
+                badge.textContent = unread.length;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        window.toggleNotifications = function() {
+            const sidebar = document.getElementById('notificationSidebar');
+            sidebar.classList.toggle('active');
+            renderNotifications();
+            
+            // Mark all as read when opening
+            if (sidebar.classList.contains('active')) {
+                markNotificationsAsRead();
+            }
+        };
+
+        async function markNotificationsAsRead() {
+            try {
+                for (const notification of notifications.filter(n => !n.read)) {
+                    await updateDoc(doc(db, 'notifications', notification.id), {
+                        read: true
+                    });
+                }
+            } catch (error) {
+                console.error('Error marking notifications as read:', error);
+            }
+        }
+
+        function renderNotifications() {
+            const items = document.getElementById('notificationItems');
+            
+            if (notifications.length === 0) {
+                items.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🔔</div>
+                        <div>No tienes notificaciones</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...notifications].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            items.innerHTML = sorted.map(n => {
+                const date = new Date(n.date);
+                const dateStr = date.toLocaleDateString('es-PE', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                return `
+                    <div class="cart-item" style="${n.read ? '' : 'border-left: 4px solid #667eea;'}">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">${dateStr}</div>
+                        <div style="white-space: pre-line; font-size: 14px; line-height: 1.6;">${n.message}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateSyncStatus(connected) {
+            const status = document.getElementById('syncStatus');
+            if (connected) {
+                status.innerHTML = '<span>✅</span><span>Conectado</span>';
+                status.style.color = '#28a745';
+            } else {
+                status.innerHTML = '<span>⚠️</span><span>Sin conexión</span>';
+                status.style.color = '#ffc107';
+            }
+        }
+
+        window.selectCategory = function(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderProducts();
+        };
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            
+            const filtered = products.filter(p => {
+                const matchesCategory = p.category === currentCategory;
+                const matchesSearch = p.name.toLowerCase().includes(document.getElementById('searchInput').value.toLowerCase());
+                const hasStock = p.stock > 0;
+                return matchesCategory && matchesSearch && hasStock;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-icon">🔍</div>
+                        <div>No se encontraron productos</div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(product => {
+                const defaultEmoji = product.category === 'golosinas' ? '🍬' : '🏠';
+                const imageContent = product.imageUrl ? 
+                    `<img src="${product.imageUrl}" alt="${product.name}">` :
+                    (product.emoji || defaultEmoji);
+                
+                return `
+                    <div class="product-card" onclick="window.addToCart('${product.id}')">
+                        <div class="product-image">
+                            ${imageContent}
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-price">S/ ${product.price.toFixed(2)}</div>
+                            <div class="product-stock ${product.stock <= (product.minStock || 5) ? 'stock-low' : ''}">
+                                Stock: ${product.stock} unidades
+                            </div>
+                            <button class="add-btn">Agregar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterProducts() {
+            renderProducts();
+        }
+
+        window.addToCart = function(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || product.stock === 0) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                if (existingItem.quantity < product.stock) {
+                    existingItem.quantity++;
+                } else {
+                    alert(`Solo hay ${product.stock} unidades disponibles`);
+                    return;
+                }
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    maxStock: product.stock
+                });
+            }
+
+            saveCart();
+            renderCart();
+            updateCartCount();
+            
+            if (!document.getElementById('cartSidebar').classList.contains('active')) {
+                toggleCart();
+                setTimeout(() => {
+                    if (cart.length <= 3) {
+                        toggleCart();
+                    }
+                }, 1500);
+            }
+        };
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function loadCart() {
+            const saved = localStorage.getItem('cart');
+            if (saved) {
+                cart = JSON.parse(saved);
+                updateCartCount();
+            }
+        }
+
+        function renderCart() {
+            const cartItems = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <div>Tu carrito está vacío</div>
+                    </div>
+                `;
+                document.getElementById('sendOrderBtn').disabled = true;
+                document.getElementById('cartTotal').textContent = 'S/ 0.00';
+                return;
+            }
+
+            cartItems.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-header">
+                        <div class="cart-item-name">${item.name}</div>
+                        <button class="remove-item" onclick="window.removeFromCart('${item.id}')">🗑️</button>
+                    </div>
+                    <div class="cart-item-controls">
+                        <div class="quantity-controls">
+                            <button class="qty-btn" onclick="window.updateQuantity('${item.id}', -1)">−</button>
+                            <span class="qty-value">${item.quantity}</span>
+                            <button class="qty-btn" onclick="window.updateQuantity('${item.id}', 1)">+</button>
+                        </div>
+                        <div class="item-total">S/ ${(item.price * item.quantity).toFixed(2)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cartTotal').textContent = `S/ ${total.toFixed(2)}`;
+            document.getElementById('sendOrderBtn').disabled = false;
+        }
+
+        window.updateQuantity = function(productId, change) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            const newQuantity = item.quantity + change;
+            
+            if (newQuantity <= 0) {
+                window.removeFromCart(productId);
+                return;
+            }
+
+            if (newQuantity > item.maxStock) {
+                alert(`Solo hay ${item.maxStock} unidades disponibles`);
+                return;
+            }
+
+            item.quantity = newQuantity;
+            saveCart();
+            renderCart();
+            updateCartCount();
+        };
+
+        window.removeFromCart = function(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            renderCart();
+            updateCartCount();
+        };
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        window.toggleCart = function() {
+            const sidebar = document.getElementById('cartSidebar');
+            sidebar.classList.toggle('active');
+            renderCart();
+        };
+
+        window.sendOrder = async function() {
+            if (cart.length === 0) return;
+
+            const deliveryRequested = document.getElementById('deliveryCheckbox').checked;
+            const deliveryAddress = deliveryRequested ? document.getElementById('addressInput').value.trim() : '';
+
+            if (deliveryRequested && !deliveryAddress) {
+                alert('Por favor escribe tu dirección para el delivery');
+                return;
+            }
+
+            try {
+                const now = new Date();
+                const month = now.toISOString().substring(0, 7);
+
+                for (const item of cart) {
+                    const purchase = {
+                        customerId: customer.id,
+                        customerName: customer.name,
+                        productId: item.id,
+                        productName: item.name,
+                        quantity: item.quantity,
+                        unitPrice: item.price,
+                        total: item.price * item.quantity,
+                        date: now.toISOString(),
+                        month: month,
+                        paid: false,
+                        deliveryRequested: deliveryRequested,
+                        deliveryAddress: deliveryAddress,
+                        deliveryCompleted: false,
+                        timestamp: serverTimestamp()
+                    };
+
+                    await addDoc(collection(db, 'purchases'), purchase);
+
+                    const productRef = doc(db, 'products', item.id);
+                    const product = products.find(p => p.id === item.id);
+                    if (product) {
+                        await updateDoc(productRef, {
+                            stock: product.stock - item.quantity
+                        });
+                    }
+                }
+
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+                cart = [];
+                saveCart();
+                updateCartCount();
+                toggleCart();
+
+                let message = `✅ ¡Pedido enviado!\n\nTotal: S/ ${total.toFixed(2)}`;
+                if (deliveryRequested) {
+                    message += '\n\n🚚 Delivery solicitado\nTe notificaremos cuando esté en camino.';
+                }
+
+                alert(message);
+
+                // Reset delivery options
+                document.getElementById('deliveryCheckbox').checked = false;
+                document.getElementById('deliveryAddress').style.display = 'none';
+                document.getElementById('addressInput').value = '';
+
+            } catch (error) {
+                console.error('Error sending order:', error);
+                alert('Error al enviar el pedido. Por favor intenta de nuevo.');
+            }
+        };
+
+        function loadPurchaseHistory() {
+            const historyList = document.getElementById('historyList');
+            const monthTotalDiv = document.getElementById('monthTotal');
+            const monthTotalAmount = document.getElementById('monthTotalAmount');
+
+            if (purchases.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <div>No tienes compras registradas</div>
+                    </div>
+                `;
+                monthTotalDiv.style.display = 'none';
+                return;
+            }
+
+            // Filter by selected month
+            let filtered = purchases;
+            if (selectedMonth) {
+                filtered = purchases.filter(p => p.month === selectedMonth);
+            }
+
+            if (filtered.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <div>No hay compras en este mes</div>
+                    </div>
+                `;
+                monthTotalDiv.style.display = 'none';
+                return;
+            }
+
+            // Calculate total for filtered purchases
+            const total = filtered.reduce((sum, p) => sum + (p.total || 0), 0);
+            
+            // Show total if filtering by month
+            if (selectedMonth) {
+                monthTotalDiv.style.display = 'block';
+                monthTotalAmount.textContent = `S/ ${total.toFixed(2)}`;
+            } else {
+                monthTotalDiv.style.display = 'none';
+            }
+
+            const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            historyList.innerHTML = sorted.map(p => {
+                const date = new Date(p.date);
+                const dateStr = date.toLocaleDateString('es-PE', { 
+                    day: '2-digit', 
+                    month: 'short', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                let deliveryBadge = '';
+                if (p.deliveryRequested) {
+                    deliveryBadge = p.deliveryCompleted ? 
+                        '<span class="delivery-badge delivery-completed">✓ Entregado</span>' :
+                        '<span class="delivery-badge delivery-requested">🚚 En delivery</span>';
+                }
+
+                return `
+                    <div class="history-item">
+                        <div class="history-date">${dateStr}${deliveryBadge}</div>
+                        <div class="history-product">
+                            <div>
+                                <div class="history-name">${p.productName}</div>
+                                <div class="history-details">Cantidad: ${p.quantity} × S/ ${p.unitPrice.toFixed(2)}</div>
+                                ${p.deliveryAddress ? `<div class="history-details">📍 ${p.deliveryAddress}</div>` : ''}
+                            </div>
+                            <div class="history-price">S/ ${p.total.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.showTab = function(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'historial') {
+                loadPurchaseHistory();
+            }
+            
+            if (tabName === 'config') {
+                document.getElementById('configUserName').textContent = customer.name;
+                document.getElementById('configUserPhone').textContent = customer.phone || 'Sin teléfono registrado';
+            }
+        };
+
+        window.register = register;
+        window.logout = logout;
+        window.filterProducts = filterProducts;
+    </script>
+</body>
+</html>
